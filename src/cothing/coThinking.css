@@ -1,37 +1,206 @@
+:root {
+    /* Color palette from user + one additional warm color */
+    --color-charcoal-blue: #2F4858;
+    --color-baltic-blue: #33658A;
+    --color-sky-reflection: #86BBD8;
+    --color-honey-bronze: #F6AE2D;
+    --color-blaze-orange: #F26419;
+    --color-warm-coral: #FF8C69; /* Additional warm color */
+    
+    /* Gradient variations for each hex mode */
+    --color-question-start: #2F4858;
+    --color-question-end: #3d5568;
+    --color-clarify-start: #33658A;
+    --color-clarify-end: #4a7ba0;
+    --color-challenge-start: #F26419;
+    --color-challenge-end: #FF7F3A;
+    --color-synthesize-start: #86BBD8;
+    --color-synthesize-end: #9FC8E0;
+    --color-imagine-start: #FF8C69;
+    --color-imagine-end: #FFA585;
+    --color-decide-start: #F6AE2D;
+    --color-decide-end: #F8BE47;
+  }
+
 .co-thinking {
     max-width: 900px;
-    margin: 40px auto;
-    font-family: system-ui;
+    margin: 80px auto 40px;
+    padding: 0 20px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   
   textarea {
     width: 100%;
-    height: 80px;
-    margin-bottom: 20px;
+    min-height: 100px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+  
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-baltic-blue);
+    box-shadow: 0 0 0 3px rgba(51, 101, 138, 0.1), 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  textarea::placeholder {
+    color: #9ca3af;
   }
   
   .hex-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 20px;
     margin-bottom: 24px;
   }
   
   .hex {
-    padding: 16px;
-    border: 2px solid #ccc;
-    background: #f5f5f5;
+    padding: 20px;
+    border: none;
     cursor: pointer;
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    filter: saturate(1.1) brightness(1.05);
+  }
+  
+  /* Specific hex mode colors using nth-child */
+  /* Question - Charcoal Blue (deep, thoughtful) */
+  .hex-grid .hex:nth-child(1) {
+    background: linear-gradient(135deg, var(--color-question-start) 0%, var(--color-question-end) 100%);
+    color: #ffffff;
+    filter: saturate(1.1) brightness(1.05);
+  }
+  
+  /* Clarify - Baltic Blue (clear, defined) */
+  .hex-grid .hex:nth-child(2) {
+    background: linear-gradient(135deg, var(--color-clarify-start) 0%, var(--color-clarify-end) 100%);
+    color: #ffffff;
+    filter: saturate(1.1) brightness(1.05);
+  }
+  
+  /* Challenge - Blaze Orange (bold, energetic) */
+  .hex-grid .hex:nth-child(3) {
+    background: linear-gradient(135deg, var(--color-challenge-start) 0%, var(--color-challenge-end) 100%);
+    color: #ffffff;
+    filter: saturate(1.15) brightness(1.1);
+  }
+  
+  /* Synthesize - Sky Reflection (light, airy) */
+  .hex-grid .hex:nth-child(4) {
+    background: linear-gradient(135deg, var(--color-synthesize-start) 0%, var(--color-synthesize-end) 100%);
+    color: #1f2937;
+    filter: saturate(1.1) brightness(1.05);
+  }
+  
+  /* Imagine - Warm Coral (creative, vibrant) */
+  .hex-grid .hex:nth-child(5) {
+    background: linear-gradient(135deg, var(--color-imagine-start) 0%, var(--color-imagine-end) 100%);
+    color: #ffffff;
+    filter: saturate(1.15) brightness(1.1);
+  }
+  
+  /* Decide - Honey Bronze (warm, action-oriented) */
+  .hex-grid .hex:nth-child(6) {
+    background: linear-gradient(135deg, var(--color-decide-start) 0%, var(--color-decide-end) 100%);
+    color: #1f2937;
+    filter: saturate(1.2) brightness(1.15);
+  }
+  
+  .hex:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    filter: saturate(1.25) brightness(1.15);
   }
   
   .hex.active {
-    border-color: #e71939;
-    background: #ffecec;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+    animation: pulse 2s ease-in-out infinite;
+    filter: saturate(1.3) brightness(1.2);
+  }
+  
+  @keyframes pulse {
+    0%, 100% {
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+      filter: saturate(1.3) brightness(1.2);
+    }
+    50% {
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      filter: saturate(1.35) brightness(1.25);
+    }
+  }
+  
+  .hex strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.15em;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* Text shadows for dark backgrounds */
+  .hex-grid .hex:nth-child(1) strong,
+  .hex-grid .hex:nth-child(2) strong,
+  .hex-grid .hex:nth-child(3) strong,
+  .hex-grid .hex:nth-child(5) strong {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  
+  /* Lighter text shadows for light backgrounds */
+  .hex-grid .hex:nth-child(4) strong,
+  .hex-grid .hex:nth-child(6) strong {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  
+  .hex span {
+    font-size: 0.9em;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+    font-weight: 400;
+  }
+  
+  /* Text shadows for descriptions on dark backgrounds */
+  .hex-grid .hex:nth-child(1) span,
+  .hex-grid .hex:nth-child(2) span,
+  .hex-grid .hex:nth-child(3) span,
+  .hex-grid .hex:nth-child(5) span {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
   
   .response {
-    min-height: 120px;
-    padding: 16px;
-    border: 1px solid #ddd;
+    min-height: 150px;
+    padding: 20px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    background: linear-gradient(to bottom, #ffffff 0%, #f9fafb 100%);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    color: #1f2937;
+    line-height: 1.6;
+    font-size: 15px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .response:empty::before {
+    content: "Response will appear here...";
+    color: #9ca3af;
+    font-style: italic;
   }
   

@@ -19,24 +19,33 @@ export default function CoThinking() {
     setLoading(true);
     setResponse("");
 
-    const res = await fetch("/api/think", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        topic,
-        systemPrompt: SYSTEM_PROMPTS[modeId]
-      })
-    });
+    try {
+      const res = await fetch("/api/think", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic,
+          systemPrompt: SYSTEM_PROMPTS[modeId]
+        })
+      });
 
-    const data = await res.json();
-    setResponse(data.output);
-    setLoading(false);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Request failed");
+      }
+
+      const data = await res.json();
+      setResponse(data.output);
+    } catch (error) {
+      console.error("Error:", error);
+      setResponse(`Error: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <div className="co-thinking">
-      <h1>Human–AI Co-Thinking Space</h1>
-
       <textarea
         placeholder="What are you thinking about?"
         value={topic}
@@ -44,9 +53,10 @@ export default function CoThinking() {
       />
 
       <div className="hex-grid">
-        {MODES.map(mode => (
+        {MODES.map((mode, index) => (
           <button
             key={mode.id}
+            data-mode={mode.id}
             className={`hex ${activeMode === mode.id ? "active" : ""}`}
             onClick={() => handleModeClick(mode.id)}
           >
