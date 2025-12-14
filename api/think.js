@@ -36,7 +36,8 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("AI error:", error);
     return res.status(500).json({
-      error: "AI request failed"
+      error: "AI request failed",
+      details: error.message
     });
   }
 }
