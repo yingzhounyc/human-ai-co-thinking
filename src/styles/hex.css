@@ -1,0 +1,37 @@
+.hex-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    gap: 12px;
+    justify-content: center;
+  }
+  
+  .hex {
+    width: 120px;
+    height: 104px;
+    background: #1e293b;
+    clip-path: polygon(
+      25% 0%,
+      75% 0%,
+      100% 50%,
+      75% 100%,
+      25% 100%,
+      0% 50%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+  
+  .hex:hover {
+    transform: scale(1.05);
+    background: #334155;
+  }
+  
+  .hex span {
+    text-align: center;
+    font-weight: 600;
+  }
+  
