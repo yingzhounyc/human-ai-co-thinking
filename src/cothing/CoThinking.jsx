@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MODES } from "./modes";
+import HexThinkingGrid from "./HexThinkingGrid";
 import { SYSTEM_PROMPTS } from "./prompts";
 import "./coThinking.css";
 
@@ -9,9 +9,9 @@ export default function CoThinking() {
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleModeClick(modeId) {
-    if (!topic) {
-      alert("Enter a topic first");
+  async function handleModeSelect(modeId) {
+    if (!topic.trim()) {
+      alert("Please enter a topic first.");
       return;
     }
 
@@ -31,13 +31,13 @@ export default function CoThinking() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.error || "Request failed");
+        throw new Error(errorData.error || "AI request failed");
       }
 
       const data = await res.json();
       setResponse(data.output);
     } catch (error) {
-      console.error("Error:", error);
+      console.error("AI error:", error);
       setResponse(`Error: ${error.message}`);
     } finally {
       setLoading(false);
@@ -45,28 +45,40 @@ export default function CoThinking() {
   }
 
   return (
-    <div className="co-thinking">
-      <textarea
-        placeholder="What are you thinking about?"
-        value={topic}
-        onChange={e => setTopic(e.target.value)}
-      />
+    <div className="co-thinking-hybrid">
+      {/* TITLE */}
+      <h1 className="main-title">Human-AI Co-Thinking Space</h1>
 
-      <div className="hex-grid">
-        {MODES.map((mode, index) => (
-          <button
-            key={mode.id}
-            data-mode={mode.id}
-            className={`hex ${activeMode === mode.id ? "active" : ""}`}
-            onClick={() => handleModeClick(mode.id)}
-          >
-            <strong>{mode.label}</strong>
-            <span>{mode.description}</span>
-          </button>
-        ))}
+      {/* DESCRIPTION */}
+      <div className="description-section">
+        <p>
+          This workspace helps you think through problems with AI support using six complementary thinking modes. 
+          Enter your topic, select a thinking mode from the hexagons, and let AI guide you through different perspectives. 
+          Adjacent hexagons suggest natural next steps in your thinking process.
+        </p>
       </div>
 
-      <div className="response">
+      {/* MIDDLE ROW: Hexicons + Input */}
+      <div className="middle-row">
+        <div className="hex-panel">
+          <HexThinkingGrid
+            activeMode={activeMode}
+            onModeSelect={handleModeSelect}
+          />
+        </div>
+
+        <div className="input-panel">
+          <textarea
+            className="topic-input"
+            placeholder="What are you thinking about?"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* BOTTOM ROW: AI Output below hexicons */}
+      <div className="output-panel">
         {loading ? "Thinking…" : response}
       </div>
     </div>

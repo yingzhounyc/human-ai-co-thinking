@@ -1,16 +1,46 @@
 import { useState } from "react";
 
+/* ----------------------------
+   Thinking Modes with Descriptions
+---------------------------- */
+
 const MODES = [
-  { id: "question", label: "Question" },
-  { id: "clarify", label: "Clarify" },
-  { id: "challenge", label: "Challenge" },
-  { id: "synthesize", label: "Synthesize" },
-  { id: "imagine", label: "Imagine" },
-  { id: "decide", label: "Decide" }
+  { 
+    id: "question", 
+    label: "Question",
+    description: "Ask clarifying questions to understand the problem better. Explore what you know and don't know."
+  },
+  { 
+    id: "clarify", 
+    label: "Clarify",
+    description: "Define terms, establish context, and ensure shared understanding of the topic at hand."
+  },
+  { 
+    id: "challenge", 
+    label: "Challenge",
+    description: "Question assumptions, test ideas critically, and explore alternative perspectives."
+  },
+  { 
+    id: "synthesize", 
+    label: "Synthesize",
+    description: "Combine different ideas and perspectives to create new insights and connections."
+  },
+  { 
+    id: "imagine", 
+    label: "Imagine",
+    description: "Explore possibilities, envision future scenarios, and think creatively beyond current constraints."
+  },
+  { 
+    id: "decide", 
+    label: "Decide",
+    description: "Evaluate options, make choices, and commit to a direction based on your thinking process."
+  }
 ];
 
-// Adjacency rules: defines which modes are adjacent to each active mode
-// Adjacent modes will be shown as "suggested" when their neighbor is active
+/* ----------------------------
+   Adjacency Rules
+---------------------------- */
+
 const ADJACENCY = {
   question: ["clarify", "challenge"],
   clarify: ["question", "challenge", "synthesize"],
@@ -20,175 +50,166 @@ const ADJACENCY = {
   decide: ["question"]
 };
 
-/**
- * Determines the visual state of a hex based on adjacency rules
- * @param {string} modeId - The ID of the mode being evaluated
- * @param {string|null} activeMode - The currently active mode ID (null if none)
- * @returns {"active"|"suggested"|"idle"} The state to apply to this hex
- */
+/* ----------------------------
+   Helpers
+---------------------------- */
+
 function getHexState(modeId, activeMode) {
-  // If this is the active mode, always show as active
-  if (modeId === activeMode) {
-    return "active";
-  }
-  
-  // If no mode is active, show as idle
-  if (!activeMode) {
-    return "idle";
-  }
-  
-  // Check if this mode is adjacent to the active mode
-  const adjacentModes = ADJACENCY[activeMode];
-  if (adjacentModes && adjacentModes.includes(modeId)) {
-    return "suggested";
-  }
-  
-  // Otherwise, show as idle
+  if (modeId === activeMode) return "active";
+  if (ADJACENCY[activeMode]?.includes(modeId)) return "suggested";
   return "idle";
 }
 
-// Hexagon points (flat top)
-// Size: radius = 50
-function getHexPoints(centerX, centerY, radius = 50) {
+function hexPoints(centerX, centerY, size) {
   const points = [];
   for (let i = 0; i < 6; i++) {
-    const angle = (Math.PI / 3) * i - Math.PI / 6; // Offset for flat-top hex
-    const x = centerX + radius * Math.cos(angle);
-    const y = centerY + radius * Math.sin(angle);
-    points.push(`${x},${y}`);
+    const angle = (Math.PI / 3) * i;
+    const x = centerX + size * Math.cos(angle);
+    const y = centerY + size * Math.sin(angle);
+    points.push(`${x.toFixed(2)},${y.toFixed(2)}`);
   }
   return points.join(" ");
 }
 
-export default function HexThinkingGrid() {
-  const [activeMode, setActiveMode] = useState(null);
+/* ----------------------------
+   Component
+---------------------------- */
 
-  // Honeycomb layout positions (hardcoded)
-  // Layout: 2 rows, 3 columns offset
+export default function HexThinkingGrid({ activeMode, onModeSelect }) {
+
+ // const [activeMode, setActiveMode] = useState(null);
+  const [hoveredMode, setHoveredMode] = useState(null);
+  const size = 45;
+
+  // Hardcoded layout (simple honeycomb)
   const positions = [
-    { x: 100, y: 87 },   // question (top-left)
-    { x: 200, y: 87 },   // clarify (top-center)
-    { x: 150, y: 174 },  // challenge (middle-left, offset)
-    { x: 250, y: 174 },  // synthesize (middle-center)
-    { x: 300, y: 87 },   // imagine (top-right)
-    { x: 200, y: 261 },  // decide (bottom-center)
+    { x: 160, y: 70 },   // question
+    { x: 260, y: 70 },   // clarify
+    { x: 110, y: 160 },  // challenge
+    { x: 210, y: 160 },  // synthesize
+    { x: 310, y: 160 },  // imagine
+    { x: 210, y: 260 }   // decide
   ];
 
-  const handleHexClick = (modeId) => {
-    setActiveMode(modeId);
-  };
-
   return (
-    <div className="hex-thinking-grid">
-      <style>{`
-        .hex-thinking-grid {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 40px;
-        }
-        
-        .hex-thinking-grid svg {
-          width: 450px;
-          height: 400px;
-        }
-        
-        .hex-thinking-grid .hex {
-          cursor: pointer;
-        }
-        
-        /* Base text styles */
-        .hex-thinking-grid .hex text {
-          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          font-size: 14px;
-          text-anchor: middle;
-          dominant-baseline: middle;
-          pointer-events: none;
-        }
-        
-        /* Idle state - default */
-        .hex-thinking-grid .hex.idle polygon {
-          fill: #e5e7eb !important;
-          stroke: #9ca3af !important;
-          stroke-width: 1.5 !important;
-        }
-        
-        .hex-thinking-grid .hex.idle text {
-          fill: #6b7280 !important;
-        }
-        
-        /* Active state - clicked hex */
-        .hex-thinking-grid .hex.active polygon {
-          fill: #33658A !important;
-          stroke: #1e3a52 !important;
-          stroke-width: 3 !important;
-        }
-        
-        .hex-thinking-grid .hex.active text {
-          fill: #ffffff !important;
-          font-weight: 600 !important;
-        }
-        
-        /* Suggested state - adjacent to active */
-        .hex-thinking-grid .hex.suggested polygon {
-          fill: #ffffff !important;
-          stroke: #33658A !important;
-          stroke-width: 2.5 !important;
-        }
-        
-        .hex-thinking-grid .hex.suggested text {
-          fill: #33658A !important;
-          font-weight: 500 !important;
-        }
-      `}</style>
-      
-      <svg viewBox="0 0 450 400">
+    <div style={{ position: 'relative', display: 'inline-block', paddingBottom: '100px' }}>
+      <svg
+          width="420"
+          height="340"
+          viewBox="0 0 420 340"
+          style={{ border: "1px solid #eee", overflow: "visible", display: 'block' }}
+      >
+        <style>{`
+          .hex {
+            will-change: auto;
+          }
+
+          .hex polygon {
+            fill: #f5f5f5;
+            stroke: #cccccc;
+            stroke-width: 1.5;
+            stroke-linejoin: miter;
+            stroke-linecap: butt;
+            cursor: pointer;
+            vector-effect: non-scaling-stroke;
+          }
+
+          .hex text {
+            text-anchor: middle;
+            dominant-baseline: middle;
+            font-size: 12px;
+            fill: #222;
+            pointer-events: none;
+            user-select: none;
+          }
+
+          .hex.active polygon {
+            fill: #e71939;
+            stroke: #e71939;
+            stroke-width: 0;
+          }
+
+          .hex.active text {
+            fill: #ffffff;
+          }
+
+          .hex.suggested polygon {
+            fill: #ffffff;
+            stroke: #6aade4;
+            stroke-width: 3;
+            stroke-linejoin: miter;
+            stroke-linecap: butt;
+          }
+
+          .hex.idle polygon {
+            opacity: 0.85;
+          }
+        `}</style>
+
         {MODES.map((mode, index) => {
           const state = getHexState(mode.id, activeMode);
-          const pos = positions[index];
-          const points = getHexPoints(pos.x, pos.y, 50);
-          
-          // Determine styles based on state
-          const polygonStyle = 
-            state === "active" 
-              ? { fill: "#33658A", stroke: "#1e3a52", strokeWidth: 3 }
-              : state === "suggested"
-              ? { fill: "#ffffff", stroke: "#33658A", strokeWidth: 2.5 }
-              : { fill: "#e5e7eb", stroke: "#9ca3af", strokeWidth: 1.5 };
-          
-          const textStyle =
-            state === "active"
-              ? { fill: "#ffffff", fontWeight: 600 }
-              : state === "suggested"
-              ? { fill: "#33658A", fontWeight: 500 }
-              : { fill: "#6b7280", fontWeight: 400 };
-          
+          const { x, y } = positions[index];
+
           return (
             <g
               key={mode.id}
               className={`hex ${mode.id} ${state}`}
-              onClick={() => handleHexClick(mode.id)}
-              style={{ cursor: "pointer" }}
+              onMouseEnter={() => setHoveredMode(mode)}
+              onMouseLeave={() => setHoveredMode(null)}
+              style={{ cursor: 'pointer' }}
             >
-              <polygon points={points} style={polygonStyle} />
-              <text 
-                x={pos.x} 
-                y={pos.y}
-                style={{
-                  ...textStyle,
-                  fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  fontSize: "14px",
-                  textAnchor: "middle",
-                  dominantBaseline: "middle",
-                  pointerEvents: "none"
-                }}
-              >
-                {mode.label}
-              </text>
+              <polygon 
+                points={hexPoints(x, y, size)} 
+                onClick={() => onModeSelect(mode.id)}
+              />
+              <text x={x} y={y}>{mode.label}</text>
             </g>
           );
         })}
       </svg>
+
+      {/* Tooltip - positioned outside SVG to prevent interference */}
+      {hoveredMode && (
+        <div 
+          style={{
+            position: 'absolute',
+            bottom: '0',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            backgroundColor: '#2c3e50',
+            color: '#ffffff',
+            padding: '12px 16px',
+            borderRadius: '8px',
+            fontSize: '14px',
+            maxWidth: '320px',
+            width: 'max-content',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            zIndex: 1000,
+            textAlign: 'center',
+            lineHeight: '1.5',
+            pointerEvents: 'none'
+          }}
+        >
+          <div style={{ fontWeight: 'bold', marginBottom: '4px', fontSize: '15px' }}>
+            {hoveredMode.label}
+          </div>
+          <div style={{ fontSize: '13px', opacity: 0.95 }}>
+            {hoveredMode.description}
+          </div>
+          {/* Tooltip arrow */}
+          <div style={{
+            position: 'absolute',
+            top: '-6px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '0',
+            height: '0',
+            borderLeft: '6px solid transparent',
+            borderRight: '6px solid transparent',
+            borderBottom: '6px solid #2c3e50'
+          }} />
+        </div>
+      )}
     </div>
   );
 }
